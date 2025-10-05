@@ -14,5 +14,12 @@ namespace MediaBrowser.Controller.Library
         /// <param name="query">The query.</param>
         /// <returns>Task{IEnumerable{SearchHintInfo}}.</returns>
         QueryResult<SearchHintInfo> GetSearchHints(SearchQuery query);
+
+        /// <summary>
+        /// Get plugin search hints.
+        /// </summary>
+        /// <param name="query">The query.</param>
+        /// <returns>Task{IEnumerable{SearchHintInfo}}.</returns>
+        QueryResult<SearchHint> GetPluginSearchHints(SearchQuery query);
     }
 }

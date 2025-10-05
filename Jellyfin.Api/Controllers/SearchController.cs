@@ -100,7 +100,7 @@ public class SearchController : BaseJellyfinApiController
         [FromQuery] bool includeArtists = true)
     {
         userId = RequestHelpers.GetUserId(User, userId);
-        var result = _searchEngine.GetSearchHints(new SearchQuery
+        var searchQuery = new SearchQuery
         {
             Limit = limit,
             SearchTerm = searchTerm,
@@ -115,15 +115,18 @@ public class SearchController : BaseJellyfinApiController
             ExcludeItemTypes = excludeItemTypes,
             MediaTypes = mediaTypes,
             ParentId = parentId,
-
             IsKids = isKids,
             IsMovie = isMovie,
             IsNews = isNews,
             IsSeries = isSeries,
             IsSports = isSports
-        });
+        };
+        var internalResults = _searchEngine.GetSearchHints(searchQuery);
+        var pluginResults = _searchEngine.GetPluginSearchHints(searchQuery);
+        var allResults = internalResults.Items.Select(GetSearchHintResult).Concat(pluginResults.Items).ToArray();
+        var totalRecordCount = internalResults.TotalRecordCount + pluginResults.TotalRecordCount;
 
-        return new SearchHintResult(result.Items.Select(GetSearchHintResult).ToArray(), result.TotalRecordCount);
+        return new SearchHintResult(allResults, totalRecordCount);
     }
 
     /// <summary>

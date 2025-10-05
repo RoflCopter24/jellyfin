@@ -7,6 +7,7 @@ using Jellyfin.Data.Enums;
 using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Database.Implementations.Enums;
 using Jellyfin.Extensions;
+using MediaBrowser.Common.Plugins;
 using MediaBrowser.Controller.Dto;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
@@ -19,11 +20,32 @@ namespace Emby.Server.Implementations.Library
     {
         private readonly ILibraryManager _libraryManager;
         private readonly IUserManager _userManager;
+        private readonly IPluginManager _pluginManager;
 
-        public SearchEngine(ILibraryManager libraryManager, IUserManager userManager)
+        public SearchEngine(ILibraryManager libraryManager, IUserManager userManager, IPluginManager pluginManager)
         {
             _libraryManager = libraryManager;
             _userManager = userManager;
+            _pluginManager = pluginManager;
+        }
+
+        public QueryResult<SearchHint> GetPluginSearchHints(SearchQuery query)
+        {
+            var results = new List<SearchHint>();
+
+            foreach (var plugin in _pluginManager.Plugins.OfType<IPluginSearchHintsProvider>())
+            {
+                var pluginResults = plugin.GetSearchHints(query);
+
+                results.AddRange(pluginResults);
+            }
+
+            var totalRecordCount = results.Count;
+
+            return new QueryResult<SearchHint>(
+                query.StartIndex,
+                totalRecordCount,
+                results);
         }
 
         public QueryResult<SearchHintInfo> GetSearchHints(SearchQuery query)
